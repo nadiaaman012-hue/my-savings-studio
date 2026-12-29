@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7edf5">
+<meta name="description" content="A personal pastel savings and budgeting tracker.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>My Savings Studio</title>
+<style>
+:root{--ink:#624c61;--muted:#927d8e;--pink:#b58bae;--bg:#fbf7fa;--card:#fff;--line:#eee5ec;--green:#56836a;--red:#ad6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 18px 14px;display:flex;align-items:center;justify-content:space-between;max-width:760px;margin:auto}
+h1{font-size:23px;margin:0;color:#76536f}small,.muted{color:var(--muted)}main{max-width:760px;margin:auto;padding:0 14px 30px}
+.hero{background:#ede1ef;border-radius:20px;padding:20px;margin-bottom:12px}.hero .amount{font-size:32px;font-weight:750;margin:5px 0 14px;color:#65486d}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat,.card{background:var(--card);border-radius:16px;padding:15px;box-shadow:0 2px 12px #76536f0a}.stat{min-height:94px}.stat b{display:block;font-size:19px;margin-top:5px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}nav button{padding:11px 4px;border:0;border-radius:12px;background:#f0e8ef;color:var(--ink);font-weight:650}nav button.active{background:#b58bae;color:white}
+h2{font-size:17px;margin:16px 2px 10px}.card{margin:10px 0}.field{margin:10px 0}label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:white;color:var(--ink);font:inherit}
+button.primary{background:#a77fa2;color:white;border:0;border-radius:11px;padding:12px 15px;font-weight:700;width:100%;margin-top:8px}
+button.secondary{background:#f1e8f0;color:var(--ink);border:0;border-radius:10px;padding:9px 12px}
+button.danger{background:#f8e8e7;color:#9b5555;border:0;border-radius:10px;padding:8px}
+.progress{height:9px;background:#eee8ed;border-radius:20px;overflow:hidden;margin:8px 0}.progress span{height:100%;display:block;background:#b58bae}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.green{color:var(--green)}.red{color:var(--red)}.hidden{display:none}.empty{text-align:center;color:var(--muted);padding:18px 5px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(min-width:600px){main{padding-left:22px;padding-right:22px}.grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div><h1>My Savings Studio 🌸</h1><small>YOUR PERSONAL FINANCE SPACE</small></div><div style="font-size:27px">💗</div></header>
+<main>
+<section class="hero"><small>YOUR NET SAVINGS</small><div class="amount" id="net">₹0</div><div class="row"><span>Income <b id="income">₹0</b></span><span>Expenses <b id="expenses">₹0</b></span></div></section>
+<div class="grid">
+<div class="stat" style="background:#e6f0e9">🌱 <small>Income</small><b id="statIncome">₹0</b></div>
+<div class="stat" style="background:#f8e8e7">🧾 <small>Expenses</small><b id="statExpenses">₹0</b></div>
+<div class="stat" style="background:#e7ecf7">🐷 <small>Sinking funds</small><b id="statFunds">₹0</b></div>
+<div class="stat" style="background:#f8eedc">💳 <small>Debt remaining</small><b id="statDebt">₹0</b></div>
+</div>
+<nav>
+<button class="active" data-tab="home">Home</button><button data-tab="activity">Activity</button><button data-tab="goals">Goals</button><button data-tab="more">More</button>
+</nav>
+<section id="home" class="panel">
+<h2>Monthly budget</h2><div class="card"><div class="row"><span class="muted">Budget limit</span><b id="budgetLabel">₹20,000</b></div><div class="progress"><span id="budgetBar" style="width:0%"></span></div><div class="row"><small id="spentLabel">Spent: ₹0</small><small id="remainingLabel">Remaining: ₹20,000</small></div></div>
+<h2>Zakat savings</h2><div class="card"><div class="row"><b>Ramadan savings goal</b><span>🌙</span></div><div style="font-size:25px;font-weight:750;margin:8px 0" id="zakatSaved">₹0</div><small id="zakatTargetLabel">Target: ₹50,000</small><div class="progress"><span id="zakatBar" style="width:0%"></span></div><small id="zakatPercent">0% completed</small></div>
+<h2>Recent transactions</h2><div class="card" id="recent"></div>
+</section>
+<section id="activity" class="panel hidden">
+<h2>Add a transaction</h2><div class="card">
+<div class="field"><label>Type</label><select id="txType"><option>Expense</option><option>Income</option></select></div>
+<div class="field"><label>Description</label><input id="txDesc" placeholder="e.g. Groceries, Salary"></div>
+<div class="field"><label>Amount (₹)</label><input id="txAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></div>
+<button class="primary" id="addTx">Save transaction</button></div>
+<h2>Transaction history</h2><div class="card" id="history"></div>
+</section>
+<section id="goals" class="panel hidden">
+<h2>My sinking funds</h2><div class="card">
+<div class="field"><label>Fund name</label><input id="fundName" placeholder="e.g. Emergency fund"></div>
+<div class="field"><label>Target amount (₹)</label><input id="fundTarget" type="number" min="1" placeholder="50000"></div>
+<button class="primary" id="addFund">Create savings goal</button></div><div id="fundList"></div>
+</section>
+<section id="more" class="panel hidden">
+<h2>Monthly budget</h2><div class="card"><label>Monthly spending limit (₹)</label><input id="budgetInput" type="number" min="0" value="20000"><button class="primary" id="saveBudget">Save budget</button></div>
+<h2>Zakat savings</h2><div class="card"><label>Zakat target (₹)</label><input id="zakatTargetInput" type="number" min="0" value="50000"><label style="margin-top:10px">Add Zakat savings (₹)</label><input id="zakatDeposit" type="number" min="0.01" placeholder="Enter deposit"><button class="primary" id="addZakat">Add to Zakat savings</button></div>
+<h2>Debt tracker</h2><div class="card"><label>Debt name</label><input id="debtName" placeholder="e.g. Personal loan"><label style="margin-top:10px">Outstanding debt (₹)</label><input id="debtAmount" type="number" min="0.01" placeholder="Enter balance"><button class="primary" id="addDebt">Add debt</button></div><div id="debtList"></div>
+<h2>Yearly financial summary</h2><div class="card" id="report"></div>
+<div class="card"><b>Backup your data</b><p class="muted">Download a copy of your savings data. Keep it somewhere safe.</p><button class="secondary" id="export">Download backup (JSON)</button></div>
+</section>
+<footer>Small savings, big dreams. 💗<br>Your data stays in this browser on this device.</footer>
+</main>
+<script>
+const KEY='my-savings-studio-v1';
+const defaults={transactions:[],budget:20000,zakatTarget:50000,zakatSaved:0,funds:[],debts:[]};
+let state=load();
+function load(){try{return {...defaults,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){return {...defaults}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));render()}
+function rupee(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function el(id){return document.getElementById(id)}
+function sum(a){return a.reduce((s,x)=>s+x,0)}
+function totals(){let inc=sum(state.transactions.filter(x=>x.type==='Income').map(x=>x.amount));let exp=sum(state.transactions.filter(x=>x.type==='Expense').map(x=>x.amount));return {inc,exp,net:inc-exp}}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const t=totals(),fund=sum(state.funds.map(x=>x.saved)),debt=sum(state.debts.map(x=>x.balance));
+ el('net').textContent=rupee(t.net);el('income').textContent=rupee(t.inc);el('expenses').textContent=rupee(t.exp);el('statIncome').textContent=rupee(t.inc);el('statExpenses').textContent=rupee(t.exp);el('statFunds').textContent=rupee(fund);el('statDebt').textContent=rupee(debt);
+ el('budgetLabel').textContent=rupee(state.budget);el('spentLabel').textContent='Spent: '+rupee(t.exp);el('remainingLabel').textContent='Remaining: '+rupee(state.budget-t.exp);el('budgetBar').style.width=(state.budget?Math.min(100,t.exp/state.budget*100):0)+'%';
+ el('zakatSaved').textContent=rupee(state.zakatSaved);el('zakatTargetLabel').textContent='Target: '+rupee(state.zakatTarget);let zp=state.zakatTarget?Math.min(100,state.zakatSaved/state.zakatTarget*100):0;el('zakatBar').style.width=zp+'%';el('zakatPercent').textContent=zp.toFixed(1)+'% completed';
+ el('budgetInput').value=state.budget;el('zakatTargetInput').value=state.zakatTarget;
+ const txHTML=x=>`<div class="item"><div><b>${safe(x.desc)}</b><br><small>${x.type} · ${safe(x.date)}</small></div><b class="${x.type==='Income'?'green':'red'}">${x.type==='Income'?'+':'−'}${rupee(x.amount)}</b><button class="danger" data-delete-tx="${x.id}">×</button></div>`;
+ el('recent').innerHTML=state.transactions.length?state.transactions.slice().reverse().slice(0,5).map(txHTML).join(''):'<div class="empty">No transactions yet. Add your first income or expense.</div>';
+ el('history').innerHTML=state.transactions.length?state.transactions.slice().reverse().map(txHTML).join(''):'<div class="empty">Your transactions will appear here.</div>';
+ el('fundList').innerHTML=state.funds.length?state.funds.map((f,i)=>`<div class="card"><b>${safe(f.name)}</b><div class="row"><small>${rupee(f.saved)} saved</small><small>Goal: ${rupee(f.target)}</small></div><div class="progress"><span style="width:${Math.min(100,f.saved/f.target*100)}%"></span></div><div class="field"><input type="number" min="0.01" step="0.01" placeholder="Deposit amount ₹" id="fundDeposit${i}"></div><button class="secondary" data-fund="${i}">Add deposit</button> <button class="danger" data-remove-fund="${i}">Remove</button></div>`).join(''):'<div class="empty">No goals created yet.</div>';
+ el('debtList').innerHTML=state.debts.length?state.debts.map((d,i)=>`<div class="card"><div class="row"><b>${safe(d.name)}</b><b>${rupee(d.balance)}</b></div><label style="margin-top:10px">Repayment amount (₹)</label><input type="number" min="0.01" id="repay${i}" placeholder="Enter repayment"><button class="secondary" data-repay="${i}">Record repayment</button> <button class="danger" data-remove-debt="${i}">Remove</button></div>`).join(''):'<div class="empty">No debts added.</div>';
+ el('report').innerHTML=`<small>ALL RECORDED TRANSACTIONS</small><h2>${rupee(t.net)} net</h2><div class="item">Income <b>${rupee(t.inc)}</b></div><div class="item">Expenses <b>${rupee(t.exp)}</b></div><div class="item">Zakat saved <b>${rupee(state.zakatSaved)}</b></div><div class="item">Sinking funds <b>${rupee(fund)}</b></div><div class="item">Outstanding debt <b>${rupee(debt)}</b></div><small>Note: this first version shows totals across all saved entries, not month-by-month tax or bank statements.</small>`;
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));}));
+el('addTx').onclick=()=>{let desc=el('txDesc').value.trim(),amount=Number(el('txAmount').value);if(!desc||!Number.isFinite(amount)||amount<=0)return alert('Enter a description and a valid amount.');state.transactions.push({id:Date.now(),desc,amount,type:el('txType').value,date:new Date().toLocaleDateString('en-IN')});el('txDesc').value='';el('txAmount').value='';save()};
+el('saveBudget').onclick=()=>{let n=Number(el('budgetInput').value);if(!Number.isFinite(n)||n<0)return alert('Enter a valid budget.');state.budget=n;save();alert('Budget saved.')};
+el('addZakat').onclick=()=>{let n=Number(el('zakatDeposit').value),target=Number(el('zakatTargetInput').value);if(!Number.isFinite(target)||target<0||!Number.isFinite(n)||n<=0)return alert('Enter a valid target and deposit.');state.zakatTarget=target;state.zakatSaved+=n;el('zakatDeposit').value='';save()};
+el('addFund').onclick=()=>{let name=el('fundName').value.trim(),target=Number(el('fundTarget').value);if(!name||!Number.isFinite(target)||target<=0)return alert('Enter a fund name and valid target.');state.funds.push({name,target,saved:0});el('fundName').value='';el('fundTarget').value='';save()};
+el('addDebt').onclick=()=>{let name=el('debtName').value.trim(),balance=Number(el('debtAmount').value);if(!name||!Number.isFinite(balance)||balance<=0)return alert('Enter a debt name and valid balance.');state.debts.push({name,balance});el('debtName').value='';el('debtAmount').value='';save()};
+document.addEventListener('click',e=>{
+ let b=e.target.closest('[data-delete-tx]');if(b){state.transactions=state.transactions.filter(x=>x.id!==Number(b.dataset.deleteTx));save()}
+ b=e.target.closest('[data-fund]');if(b){let i=+b.dataset.fund,n=Number(el('fundDeposit'+i).value);if(!Number.isFinite(n)||n<=0)return alert('Enter a valid deposit.');state.funds[i].saved+=n;save()}
+ b=e.target.closest('[data-remove-fund]');if(b){state.funds.splice(+b.dataset.removeFund,1);save()}
+ b=e.target.closest('[data-repay]');if(b){let i=+b.dataset.repay,n=Number(el('repay'+i).value);if(!Number.isFinite(n)||n<=0||n>state.debts[i].balance)return alert('Enter a valid repayment not exceeding the balance.');state.debts[i].balance-=n;if(state.debts[i].balance<.005)state.debts.splice(i,1);save()}
+ b=e.target.closest('[data-remove-debt]');if(b){state.debts.splice(+b.dataset.removeDebt,1);save()}
+});
+el('export').onclick=()=>{let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='my-savings-studio-backup.json';a.click();URL.revokeObjectURL(a.href)};
+render();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
